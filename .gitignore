@@ -1,0 +1,5 @@
+build/
+nbproject/private/
+hs_err_pid*.log
+*.class
+.DS_Store

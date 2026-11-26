@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philippine Airline</title>
+<style>
+  :root {
+    --navy: #0c2340;
+    --navy-2: #14375f;
+    --gold: #c99a3e;
+    --teal: #0d848a;
+    --ink: #162030;
+    --muted: #607080;
+    --line: #dce3eb;
+    --canvas: #f3f6f8;
+    --card: #ffffff;
+    --danger: #b03434;
+    --soft: #e8f4f5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--canvas);
+  }
+  button, input, select { font: inherit; }
+  button { cursor: pointer; }
+  .app { min-height: 100%; display: grid; grid-template-columns: 260px 1fr; }
+  aside {
+    background: linear-gradient(180deg, var(--navy), var(--navy-2));
+    color: white;
+    padding: 32px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .mark { color: var(--gold); letter-spacing: 0.16em; font-size: 12px; font-weight: 700; }
+  aside h1 { margin: 10px 0 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 34px; font-weight: 600; line-height: 1; }
+  aside p { color: #b7c8d8; line-height: 1.45; margin: 10px 0 0; }
+  nav { display: flex; flex-direction: column; gap: 8px; }
+  nav button, .ghost {
+    background: transparent;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 12px;
+    text-align: left;
+    padding: 12px 14px;
+  }
+  nav button.active { color: var(--gold); border-color: rgba(201,154,62,0.7); background: rgba(255,255,255,0.06); }
+  nav button:hover, .ghost:hover { background: rgba(255,255,255,0.08); }
+  .ghost { margin-top: auto; }
+  main { padding: 28px 32px 40px; }
+  .head h2 { margin: 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 36px; font-weight: 600; }
+  .head p { margin: 6px 0 0; color: var(--muted); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(12, 35, 64, 0.05);
+  }
+  .stack { display: grid; gap: 16px; margin-top: 22px; }
+  .row { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; }
+  label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; min-width: 180px; flex: 1; }
+  input, select {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 12px;
+    color: var(--ink);
+    background: white;
+  }
+  .btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 18px;
+    background: var(--teal);
+    color: white;
+    font-weight: 700;
+  }
+  .btn.secondary { background: white; color: var(--navy); border: 1px solid var(--line); }
+  .btn.danger { background: var(--danger); }
+  .flights { display: grid; gap: 10px; }
+  .flight {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: white;
+    text-align: left;
+    width: 100%;
+  }
+  .flight.selected { border-color: var(--teal); background: var(--soft); }
+  .flight b { display: block; }
+  .flight span { color: var(--muted); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .status { color: var(--muted); min-height: 1.2em; }
+  .status.error { color: var(--danger); }
+  .summary { display: grid; grid-template-columns: 160px 1fr; gap: 10px 16px; }
+  .summary dt { color: var(--muted); }
+  .summary dd { margin: 0; font-weight: 650; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .hero {
+    margin-top: 22px;
+    border-radius: 18px;
+    min-height: 180px;
+    padding: 28px;
+    color: white;
+    background:
+      linear-gradient(100deg, rgba(12,35,64,0.82), rgba(12,35,64,0.25)),
+      url("../icon-fallback") center/cover;
+    background-color: var(--navy);
+    display: flex;
+    align-items: flex-end;
+  }
+  .hero strong { display: block; color: var(--gold); letter-spacing: 0.14em; font-size: 12px; }
+  .hero span { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 30px; }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .choice {
+    text-align: left;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+  }
+  .choice:hover { border-color: var(--teal); }
+  .choice b { display: block; margin-bottom: 6px; }
+  .choice span { color: var(--muted); font-size: 14px; }
+  .gate {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+  .gate-brand {
+    background: linear-gradient(180deg, var(--navy), #16467a 70%, #1d5c86);
+    color: white;
+    padding: 72px 64px;
+  }
+  .gate-brand h1 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 64px; line-height: 0.95; font-weight: 600; margin: 18px 0; }
+  .gate-form { display: grid; place-items: center; padding: 32px; }
+  .gate-form .card { width: min(420px, 100%); }
+  .gate-form h2 { font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 32px; margin: 0 0 6px; }
+  @media (max-width: 900px) {
+    .app, .gate, .grid, .choices, .summary { grid-template-columns: 1fr; }
+    aside { padding: 20px; }
+    .ghost { margin-top: 12px; }
+    main { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const cities = ["Philippines", "China", "Russia", "United States", "Australia", "Saudi Arabia"];
+const times = ["6:00 AM", "9:00 AM", "1:00 PM", "6:00 PM", "10:00 PM"];
+const state = {
+  gate: "home",
+  role: "passenger",
+  page: "book",
+  token: "",
+  name: "",
+  flights: [],
+  selected: null,
+  message: "",
+  error: "",
+  booking: null,
+  rows: []
+};
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+async function api(path, options) {
+  const headers = { "Content-Type": "application/json" };
+  if (state.token) headers.Authorization = "Bearer " + state.token;
+  const response = await fetch(path, Object.assign({ headers }, options || {}));
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+function field(label, id, value, type) {
+  return `<label>${label}<input id="${id}" type="${type || "text"}" value="${esc(value || "")}"></label>`;
+}
+function select(label, id, options, selected) {
+  return `<label>${label}<select id="${id}">${options.map((item) => `<option ${item === selected ? "selected" : ""}>${esc(item)}</option>`).join("")}</select></label>`;
+}
+function status() {
+  const text = state.error || state.message;
+  return `<p class="status ${state.error ? "error" : ""}">${esc(text)}</p>`;
+}
+
+function render() {
+  document.getElementById("app").innerHTML = state.gate === "home" ? home() : shell();
+  bind();
+}
+function home() {
+  return `<section class="gate">
+    <div class="gate-brand">
+      <div class="mark">PHILIPPINE AIRLINE</div>
+      <h1>Your home in the sky.</h1>
+      <p>Book a seat as a passenger, or open the staff desk.</p>
+    </div>
+    <div class="gate-form">
+      <form class="card" id="staff-form">
+        <h2>Welcome</h2>
+        <p class="status">Passengers can book without an account. Staff use admin / admin.</p>
+        <div class="stack">
+          <button class="btn" type="button" id="as-passenger">Continue as passenger</button>
+          ${field("Username", "username", "")}
+          ${field("Password", "password", "", "password")}
+          ${status()}
+          <button class="btn secondary" type="submit">Staff sign in</button>
+        </div>
+      </form>
+    </div>
+  </section>`;
+}
+function shell() {
+  const passenger = state.role === "passenger";
+  const links = passenger
+    ? [["book", "Book a flight"], ["trip", "My booking"], ["pay", "Pay"], ["cancel", "Cancel trip"]]
+    : [["flight", "Flight information"], ["customer", "Add customer"], ["journey", "Journey details"], ["payment", "Payment details"], ["cancel", "Cancellation"]];
+  return `<div class="app">
+    <aside>
+      <div>
+        <div class="mark">PHILIPPINE AIRLINE</div>
+        <h1>${passenger ? "Passenger" : "Desk"}</h1>
+        <p>${passenger ? "Search a route, hold a seat, then pay or review the trip." : "Signed in as " + esc(state.name || "staff") + "."}</p>
+      </div>
+      <nav>${links.map(([id, label]) => `<button data-page="${id}" class="${state.page === id ? "active" : ""}">${label}</button>`).join("")}</nav>
+      <button class="ghost" id="sign-out">Back to welcome</button>
+    </aside>
+    <main>${page()}</main>
+  </div>`;
+}
+function page() {
+  const titles = {
+    book: ["Book a flight", "Find a route, then add the traveler. You will receive a PNR."],
+    trip: ["My booking", "Look up a trip with the PNR from your confirmation."],
+    pay: ["Pay", "Settle the fare for a PNR. The sample fare is 1000."],
+    cancel: state.role === "passenger"
+      ? ["Cancel a trip", "Use the PNR from your confirmation."]
+      : ["Cancellation", "Record a cancelled ticket."],
+    flight: ["Flight information", "Search by flight code to see the route and cabins."],
+    customer: ["Add customer", "Register a passenger and attach them to a flight code."],
+    journey: ["Journey details", "Find reservations between two cities."],
+    payment: ["Payment details", "Look up what was paid for a reservation."]
+  };
+  const [title, copy] = titles[state.page];
+  return `<div class="head"><h2>${title}</h2><p>${copy}</p></div><div class="stack">${body()}</div>`;
+}
+function body() {
+  if (state.page === "book") return bookPage();
+  if (state.page === "trip") return tripPage();
+  if (state.page === "pay") return payPage();
+  if (state.page === "cancel") return state.role === "passenger" ? simplePnr("cancel-form", "Cancel this trip", "danger") : staffCancel();
+  if (state.page === "flight") return `<form class="card row" id="flight-form">${field("Flight code", "code", "f1005")}<button class="btn">Show flight</button></form>${tableCard()}`;
+  if (state.page === "journey") return `<form class="card row" id="journey-form">${select("From", "from", cities, "Philippines")}${select("To", "to", cities, "United States")}<button class="btn">Show journeys</button></form>${tableCard()}`;
+  if (state.page === "payment") return `<form class="card row" id="payment-form">${field("PNR", "pnr", "")}<button class="btn">Show payment</button></form>${tableCard()}`;
+  if (state.page === "customer") return customerPage();
+  return "";
+}
+function bookPage() {
+  const cards = state.flights.length
+    ? state.flights.map((flight, index) => `<button type="button" class="flight ${state.selected === index ? "selected" : ""}" data-flight="${index}"><div><b>${esc(flight.name)}</b><span>${esc(flight.code)} · ${esc(flight.from)} to ${esc(flight.to)}</span></div><span>Select</span></button>`).join("")
+    : `<p class="status">Search to see flights. Try Philippines to the United States.</p>`;
+  return `<form class="card row" id="search-form">${select("From", "from", cities, "Philippines")}${select("To", "to", cities, "United States")}<button class="btn">Search</button></form>
+    <div class="card"><div class="flights">${cards}</div></div>
+    <form class="card" id="book-form">
+      <b>${state.selected == null ? "No flight selected" : esc(state.flights[state.selected].code + " · " + state.flights[state.selected].from + " to " + state.flights[state.selected].to)}</b>
+      <div class="grid" style="margin-top:14px">
+        ${field("Full name", "name", "")}
+        ${field("Passport number", "passport", "")}
+        ${field("Phone", "phone", "")}
+        ${field("Nationality", "nationality", "")}
+        ${field("Address", "address", "")}
+        ${field("Travel date", "date", today(), "date")}
+        ${select("Departure", "time", times, "9:00 AM")}
+        ${select("Gender", "gender", ["Male", "Female"], "Male")}
+      </div>
+      ${status()}
+      <button class="btn" style="margin-top:8px">Confirm booking</button>
+    </form>`;
+}
+function tripPage() {
+  const booking = state.booking;
+  const details = booking ? `<dl class="summary">${[
+    ["PNR", booking.pnr], ["Passenger", booking.name], ["Passport", booking.passport], ["Phone", booking.phone],
+    ["Flight", booking.flight], ["Ticket", booking.ticket || "Not issued"],
+    ["Route", (booking.from || "—") + " to " + (booking.to || "—")],
+    ["Departs", (booking.date || "—") + " " + (booking.time || "")],
+    ["Payment", booking.payment], ["Cancellation", booking.cancellation]
+  ].map(([label, value]) => `<dt>${label}</dt><dd>${esc(value)}</dd>`).join("")}</dl>` : `<p class="status">Your trip details appear here.</p>`;
+  return `<form class="card row" id="trip-form">${field("PNR", "pnr", "")}<button class="btn">Find booking</button></form><div class="card">${status()}${details}</div>`;
+}
+function payPage() {
+  return `<form class="card" id="pay-form"><div class="grid">${field("PNR", "pnr", "")}${field("Amount", "amount", "1000")}${field("Card number", "card", "")}</div>${status()}<button class="btn" style="margin-top:8px">Pay now</button></form>`;
+}
+function simplePnr(formId, label, kind) {
+  return `<form class="card" id="${formId}">${field("PNR", "pnr", "")}${status()}<button class="btn ${kind || ""}" style="margin-top:8px">${label}</button></form>`;
+}
+function staffCancel() {
+  return `<form class="card" id="staff-cancel"><div class="grid">${field("Passenger / PNR", "pnr", "")}${field("Cancellation number", "number", "")}${field("Cancellation date", "date", today(), "date")}${field("Flight code", "code", "")}</div>${status()}<button class="btn danger" style="margin-top:8px">Cancel ticket</button></form>`;
+}
+function customerPage() {
+  return `<form class="card" id="customer-form"><div class="grid">${field("Full name", "name", "")}${field("Passport number", "passport", "")}${field("Phone", "phone", "")}${field("Nationality", "nationality", "")}${field("Address", "address", "")}${field("PNR number", "pnr", "")}${field("Flight code", "code", "")}${select("Gender", "gender", ["Male", "Female"], "Male")}</div>${status()}<button class="btn" style="margin-top:8px">Save customer</button></form>`;
+}
+function tableCard() {
+  if (!state.rows.length) return `<div class="card">${status()}<p class="status">Results appear here.</p></div>`;
+  const keys = Object.keys(state.rows[0]);
+  return `<div class="card">${status()}<table><thead><tr>${keys.map((key) => `<th>${esc(key)}</th>`).join("")}</tr></thead><tbody>${state.rows.map((row) => `<tr>${keys.map((key) => `<td>${esc(row[key])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+
+function bind() {
+  const click = (id, fn) => { const node = document.getElementById(id); if (node) node.onclick = fn; };
+  click("as-passenger", () => { state.gate = "desk"; state.role = "passenger"; state.page = "book"; state.error = ""; state.message = ""; render(); });
+  click("sign-out", () => { state.gate = "home"; state.token = ""; state.page = "book"; state.error = ""; state.message = ""; render(); });
+  document.querySelectorAll("[data-page]").forEach((button) => {
+    button.onclick = () => { state.page = button.dataset.page; state.error = ""; state.message = ""; state.rows = []; state.booking = null; render(); };
+  });
+  document.querySelectorAll("[data-flight]").forEach((button) => {
+    button.onclick = () => { state.selected = Number(button.dataset.flight); render(); };
+  });
+  onSubmit("staff-form", staffLogin);
+  onSubmit("search-form", searchFlights);
+  onSubmit("book-form", bookFlight);
+  onSubmit("trip-form", findTrip);
+  onSubmit("pay-form", payFare);
+  onSubmit("cancel-form", cancelTrip);
+  onSubmit("flight-form", staffFlight);
+  onSubmit("journey-form", staffJourneys);
+  onSubmit("payment-form", staffPayment);
+  onSubmit("customer-form", saveCustomer);
+  onSubmit("staff-cancel", saveCancel);
+}
+function onSubmit(id, fn) {
+  const form = document.getElementById(id);
+  if (form) form.onsubmit = (event) => { event.preventDefault(); fn(form); };
+}
+function value(form, id) { const node = form.querySelector("#" + id); return node ? node.value.trim() : ""; }
+function fail(error) { state.error = error.message; state.message = ""; render(); }
+function ok(message) { state.error = ""; state.message = message; }
+
+async function staffLogin(form) {
+  try {
+    const data = await api("/api/login", { method: "POST", body: JSON.stringify({ username: value(form, "username"), password: value(form, "password") }) });
+    state.token = data.token;
+    state.name = data.name;
+    state.role = "staff";
+    state.gate = "desk";
+    state.page = "flight";
+    state.error = "";
+    render();
+  } catch (error) { fail(error); }
+}
+async function searchFlights(form) {
+  try {
+    const data = await api(`/api/flights?from=${encodeURIComponent(value(form, "from"))}&to=${encodeURIComponent(value(form, "to"))}`);
+    state.flights = data.flights;
+    state.selected = data.flights.length ? 0 : null;
+    state.error = data.flights.length ? "" : "No flights on that route.";
+    state.message = data.flights.length ? data.flights.length + " flight" + (data.flights.length === 1 ? "" : "s") + " found." : "";
+    render();
+  } catch (error) { fail(error); }
+}
+async function bookFlight(form) {
+  if (state.selected == null) { state.error = "Select a flight first."; render(); return; }
+  const flight = state.flights[state.selected];
+  try {
+    const data = await api("/api/book", { method: "POST", body: JSON.stringify({
+      name: value(form, "name"), passport: value(form, "passport"), phone: value(form, "phone"),
+      nationality: value(form, "nationality"), address: value(form, "address"), gender: value(form, "gender"),
+      date: value(form, "date"), time: value(form, "time"), code: flight.code, from: flight.from, to: flight.to
+    }) });
+    state.page = "trip";
+    state.message = "Booked. Your PNR is " + data.pnr + " and your ticket is " + data.ticket + ".";
+    state.error = "";
+    const trip = await api("/api/booking?pnr=" + encodeURIComponent(data.pnr));
+    state.booking = trip.booking;
+    render();
+  } catch (error) { fail(error); }
+}
+async function findTrip(form) {
+  try {
+    const data = await api("/api/booking?pnr=" + encodeURIComponent(value(form, "pnr")));
+    state.booking = data.booking;
+    ok("Booking " + data.booking.pnr + " is on file.");
+    render();
+  } catch (error) { state.booking = null; fail(error); }
+}
+async function payFare(form) {
+  try {
+    await api("/api/pay", { method: "POST", body: JSON.stringify({ pnr: value(form, "pnr"), amount: value(form, "amount"), card: value(form, "card") }) });
+    ok("Payment recorded.");
+    render();
+  } catch (error) { fail(error); }
+}
+async function cancelTrip(form) {
+  try {
+    const data = await api("/api/cancel", { method: "POST", body: JSON.stringify({ pnr: value(form, "pnr") }) });
+    ok("Cancelled. Reference " + data.reference + ".");
+    render();
+  } catch (error) { fail(error); }
+}
+async function staffFlight(form) {
+  try {
+    const data = await api("/api/staff/flight?code=" + encodeURIComponent(value(form, "code")));
+    state.rows = data.rows;
+    ok(data.rows.length ? data.rows.length + " cabin rows." : "No flight matched that code.");
+    render();
+  } catch (error) { fail(error); }
+}
+async function staffJourneys(form) {
+  try {
+    const data = await api(`/api/staff/journeys?from=${encodeURIComponent(value(form, "from"))}&to=${encodeURIComponent(value(form, "to"))}`);
+    state.rows = data.rows;
+    ok(data.rows.length ? data.rows.length + " journeys." : "No journeys between those cities.");
+    render();
+  } catch (error) { fail(error); }
+}
+async function staffPayment(form) {
+  try {
+    const data = await api("/api/staff/payment?pnr=" + encodeURIComponent(value(form, "pnr")));
+    state.rows = data.rows;
+    ok(data.rows.length ? "Payment found." : "No payment for that PNR.");
+    render();
+  } catch (error) { fail(error); }
+}
+async function saveCustomer(form) {
+  try {
+    await api("/api/staff/customer", { method: "POST", body: JSON.stringify({
+      name: value(form, "name"), passport: value(form, "passport"), phone: value(form, "phone"),
+      nationality: value(form, "nationality"), address: value(form, "address"), pnr: value(form, "pnr"),
+      code: value(form, "code"), gender: value(form, "gender")
+    }) });
+    ok("Customer added.");
+    render();
+  } catch (error) { fail(error); }
+}
+async function saveCancel(form) {
+  try {
+    await api("/api/staff/cancel", { method: "POST", body: JSON.stringify({
+      pnr: value(form, "pnr"), number: value(form, "number"), date: value(form, "date"), code: value(form, "code")
+    }) });
+    ok("Ticket cancelled.");
+    render();
+  } catch (error) { fail(error); }
+}
+render();
+</script>
+</body>
+</html>
